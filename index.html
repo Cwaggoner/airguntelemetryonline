@@ -3259,19 +3259,11 @@
       return null;
     }
 
-    function renderPrecisionMaintenance() {
-      const container = document.getElementById('precision-maintenance-list');
-      if (!container) return;
-      let guns = state.guns || [];
-      if (guns.length === 0) {
-        container.innerHTML = '<div class="text-muted">No guns in garage. Add guns in the Garage Manager to see model-specific maintenance.</div>';
-        return;
-      }
 
-      // Sort by powerplant (category) first, then by platform (Rifle before Pistol)
+    function getSortedGuns() {
       const powerplantOrder = { 'pcp': 1, 'electric': 2, 'springer': 3, 'multi-pump': 4, 'co2': 5, 'co₂': 5 };
       const platformOrder = { 'rifle': 1, 'pistol': 2 };
-      guns = [...guns].sort((a, b) => {
+      return [...(state.guns || [])].sort((a, b) => {
         const ppA = powerplantOrder[(a.powerplant || '').toLowerCase()] || 99;
         const ppB = powerplantOrder[(b.powerplant || '').toLowerCase()] || 99;
         if (ppA !== ppB) return ppA - ppB;
@@ -3280,6 +3272,16 @@
         if (platA !== platB) return platA - platB;
         return (a.name || '').localeCompare(b.name || '');
       });
+    }
+
+    function renderPrecisionMaintenance() {
+      const container = document.getElementById('precision-maintenance-list');
+      if (!container) return;
+      const guns = getSortedGuns();
+      if (guns.length === 0) {
+        container.innerHTML = '<div class="text-muted">No guns in garage. Add guns in the Garage Manager to see model-specific maintenance.</div>';
+        return;
+      }
 
       container.innerHTML = guns.map(g => {
         const steps = getMaintenanceForGun(g);
@@ -3347,7 +3349,8 @@
       const gun = getActiveGun();
       const select = document.getElementById('active-gun-select');
       if (select) {
-        select.innerHTML = state.guns.map(g => {
+        const sorted = getSortedGuns();
+        select.innerHTML = sorted.map(g => {
           const sel = g.id === gun.id ? 'selected' : '';
           return `<option value="${g.id}" ${sel}>${escapeHtml(g.name)} (${g.caliber} • ${g.powerplant})</option>`;
         }).join('');
@@ -3486,7 +3489,8 @@
     function renderGarageModalList() {
       document.getElementById('garage-count-lbl').textContent = state.guns.length;
       const list = document.getElementById('garage-modal-list');
-      list.innerHTML = state.guns.map(g => {
+      const sortedGuns = getSortedGuns();
+      list.innerHTML = sortedGuns.map(g => {
         const isAct = g.id === state.activeGunId;
         return `
           <div class="gun-list-card ${isAct ? 'is-active' : ''}">
