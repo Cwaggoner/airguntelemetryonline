@@ -2718,26 +2718,6 @@
         pcpMinPsi: null,
         pcpMaxPsi: null,
         boreShots: 0
-      },
-      {
-        id: 'starter_barra_400e_gen2',
-        name: 'Barra 400e Gen 2 Metal Black',
-        platform: 'Rifle',
-        powerplant: 'Electric',
-        caliber: '.177',
-        boreIn: 0.177,
-        magCapacity: 50,
-        sightHeight: 1.60,
-        zeroDistance: 25,
-        turretType: 'FIXED',
-        ammoName: 'Daisy Premium Zinc-Plated BB 5.1gr',
-        weight: 5.1,
-        fps: 435,
-        bc: 0.008,
-        cleaningInterval: 1000,
-        pcpMinPsi: null,
-        pcpMaxPsi: null,
-        boreShots: 0
       }];
 
     /* 5 Pre-Loaded Starter Airgun Optics */
@@ -3233,13 +3213,6 @@
         steps.push('Clean the barrel with a proper airgun rod and nylon brush or felt pellets. Let it dry completely.');
         steps.push('Apply only a few drops of silicone oil to the piston seal area if the manual allows. Excess oil can cause dieseling.');
         steps.push('Do not use petroleum oils or WD-40 on seals or inside the compression chamber.');
-      } else if (name.includes('barra') && name.includes('400e')) {
-        steps.push('Charge the included 11.1V LiPo battery with the balanced USB charger. Do not overcharge or store fully depleted.');
-        steps.push('Use quality zinc-plated .177 steel BBs (Barra or equivalent) for reliable feeding. Avoid lead or copper-coated BBs.');
-        steps.push('Wipe the exterior (CNC aluminum receiver, handguard, and polymer stock) after use. Keep the Picatinny rail and M-LOK slots free of debris.');
-        steps.push('The smoothbore barrel can be cleaned gently with soft patches if groups open. Avoid aggressive solvents.');
-        steps.push('The 50-round magazine and speed loader should be kept clean. Do not force BBs into the mag.');
-        steps.push('Store with the battery removed or at storage voltage. The motor and gearbox are designed for high-RPM use but benefit from occasional inspection.');
       } else if (pp === 'co2' || pp === 'co₂') {
         steps.push('Place one drop of Pellgun oil or silicone-based airgun oil on the tip of every few CO2 cartridges before piercing.');
         steps.push('Never use petroleum-based oils, WD-40, or motor oil — they destroy CO2 seals.');
@@ -3263,7 +3236,6 @@
       if (name.includes('daisy') && (name.includes('red ryder') || name.includes('redryder'))) return 'images/daisy-red-ryder.jpg';
       if (name.includes('gamo') && (name.includes('p-430') || name.includes('p430'))) return 'images/gamo-p430.jpg';
       if (name.includes('sig') && name.includes('p320')) return 'images/sig-p320.jpg';
-      if (name.includes('barra') && name.includes('400e')) return 'images/barra-400e.jpg';
       if (name.includes('crosman') && name.includes('2240')) return 'images/crosman-2240.jpg';
       if (name.includes('gamo') && name.includes('big cat')) return 'images/gamo-big-cat.jpg';
       if (name.includes('hatsan') && name.includes('edge')) return 'images/hatsan-edge.jpg';
@@ -3284,18 +3256,30 @@
       if (name.includes('big cat')) return '$150';
       if (name.includes('hatsan') && name.includes('edge')) return '$130';
       if (name.includes('sig') && name.includes('p320')) return '$130';
-      if (name.includes('barra') && name.includes('400e')) return '$490';
       return null;
     }
 
     function renderPrecisionMaintenance() {
       const container = document.getElementById('precision-maintenance-list');
       if (!container) return;
-      const guns = state.guns || [];
+      let guns = state.guns || [];
       if (guns.length === 0) {
         container.innerHTML = '<div class="text-muted">No guns in garage. Add guns in the Garage Manager to see model-specific maintenance.</div>';
         return;
       }
+
+      // Sort by powerplant (category) first, then by platform (Rifle before Pistol)
+      const powerplantOrder = { 'pcp': 1, 'electric': 2, 'springer': 3, 'multi-pump': 4, 'co2': 5, 'co₂': 5 };
+      const platformOrder = { 'rifle': 1, 'pistol': 2 };
+      guns = [...guns].sort((a, b) => {
+        const ppA = powerplantOrder[(a.powerplant || '').toLowerCase()] || 99;
+        const ppB = powerplantOrder[(b.powerplant || '').toLowerCase()] || 99;
+        if (ppA !== ppB) return ppA - ppB;
+        const platA = platformOrder[(a.platform || '').toLowerCase()] || 99;
+        const platB = platformOrder[(b.platform || '').toLowerCase()] || 99;
+        if (platA !== platB) return platA - platB;
+        return (a.name || '').localeCompare(b.name || '');
+      });
 
       container.innerHTML = guns.map(g => {
         const steps = getMaintenanceForGun(g);
