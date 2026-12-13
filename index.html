@@ -1001,6 +1001,31 @@
     .text-amber { color: var(--accent-amber); }
     .text-rose { color: var(--accent-rose); }
     .text-muted { color: var(--text-muted); }
+
+    /* Precision tab image hover preview */
+    .gun-img-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .gun-img-wrap .gun-img-large {
+      display: none;
+      position: absolute;
+      right: 170px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 420px;
+      height: 315px;
+      object-fit: contain;
+      background: #0b1120;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      z-index: 50;
+      pointer-events: none;
+    }
+    .gun-img-wrap:hover .gun-img-large {
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -3332,8 +3357,11 @@
               </div>
               <div style="flex:0 0 160px; max-width:160px; text-align:center;">
                 ${(() => { const p = getGunPrice(g); return p ? `<div style="font-size:13px; font-weight:700; color:#39FF14; margin-bottom:6px; letter-spacing:0.3px;">${p}</div>` : ''; })()}
-                <img src="${imgSrc}" alt="${escapeHtml(g.name)}" 
-                     style="width:160px; height:120px; object-fit:cover; background:#0b1120; border-radius:12px; border:1px solid #1e293b; padding:0; display:block;" />
+                <div class="gun-img-wrap">
+                  <img src="${imgSrc}" alt="${escapeHtml(g.name)}" 
+                       style="width:160px; height:120px; object-fit:cover; background:#0b1120; border-radius:12px; border:1px solid #1e293b; padding:0; display:block; cursor:pointer;" />
+                  <img class="gun-img-large" src="${imgSrc}" alt="" />
+                </div>
               </div>
             </div>
           </div>
